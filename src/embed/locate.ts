@@ -14,7 +14,13 @@ export function locateOffset(
     state: EditorState
 ): number | undefined {
     if (anchor.type === AnchorType.Raw) {
-        const offset = anchor.locateSourceOffset(tree, state);
+        let offset;
+        try {
+            offset = anchor.locateSourceOffset(tree, state);
+        } catch (e) {
+            console.error(e);
+            return undefined;
+        }
         return Number.isFinite(offset)? offset : undefined;
     }
     if (anchor.type === AnchorType.Section) {
@@ -60,7 +66,12 @@ export function locateSection(
     renderer: MarkdownPreviewRenderer
 ): number | undefined {
     if (anchor.type === AnchorType.Raw)
-        return anchor.locatePreviewRendererSection(renderer);
+        try {
+            return anchor.locatePreviewRendererSection(renderer);
+        } catch (e) {
+            console.error(e);
+            return undefined;
+        }
     if (anchor.type === AnchorType.Section) {
         let occurrence = ((
             Number.isInteger(anchor.occurrence) && anchor.occurrence! > 0
