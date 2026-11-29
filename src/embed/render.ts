@@ -7,7 +7,11 @@ export function renderContent(
     content: Content
 ) {
     if (typeof content === "function") {
-        content(el, view);
+        try {
+            content(el, view);
+        } catch (e) {
+            console.error(e);
+        }
     }
 
     else if (typeof content === "string") {

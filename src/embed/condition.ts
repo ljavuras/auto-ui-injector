@@ -2,5 +2,10 @@ import { View } from "obsidian";
 import { Condition } from "../api/spec";
 
 export function shouldInject(condition: Condition, view: View) {
-    return condition(view);
+    try {
+        return condition(view);
+    } catch (e) {
+        console.error(e);
+    }
+    return false;
 }
