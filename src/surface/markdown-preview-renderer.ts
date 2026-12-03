@@ -4,8 +4,8 @@ import { around } from "monkey-around";
 import { embedRegister } from "../embed-register";
 import type { MarkdownPreviewSection } from "../types/obsidian-internal";
 
-const { Body, Afterword, EOF } = Zone;
-const zones = [Body, Afterword, EOF];
+const { SOB, Body, Afterword, EOF } = Zone;
+const zones = [SOB, Body, Afterword, EOF];
 let MarkdownPreviewSection: new (element: string | Node | null) => MarkdownPreviewSection;
 
 type InjectedMarkdownPreviewSection = MarkdownPreviewSection & {
@@ -38,11 +38,12 @@ function injectSections(this: MarkdownPreviewRenderer) {
     );
 
     const sectionIndex: Partial<Record<Zone, number>> = {
+        [SOB]: 1,  // After .mod-frontmatter.mod-ui
         [Afterword]: this.sections.findLastIndex(s => !(
             s.el.hasClass("mod-footer")
             || s.html.startsWith(`<section class="footnotes">`)
         )),
-        [EOF]: this.sections.length - 2,
+        [EOF]: this.sections.length - 2,  // Before .mod-footer.mod-ui
     }
 
     embedRegister.values()

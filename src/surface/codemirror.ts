@@ -8,8 +8,8 @@ import { Zone } from "../api/spec";
 import { embedRegister } from "../embed-register";
 import { compareEmbed } from "../element";
 
-const { Preface, Body, Afterword, EOF } = Zone;
-const zones = [Preface, Body, Afterword, EOF];
+const { Preface, SOB, Body, Afterword, EOF } = Zone;
+const zones = [Preface, SOB, Body, Afterword, EOF];
 
 class AutoUIWidget extends WidgetType {
     constructor(
@@ -60,6 +60,7 @@ function buildAutoUIDecorationSet(state: EditorState) {
 
     const zoneOffset: Partial<Record<Zone, number>> = {
         [Preface]: frontmatterEndOffset,
+        [SOB]: frontmatterEndOffset,
         [Afterword]: footnoteStartOffset - 1,
         [EOF]: state.doc.length,
     };
