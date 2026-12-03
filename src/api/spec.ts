@@ -15,10 +15,11 @@ export enum Zone {
     Byline = "byline",
     // Properties
     Preface = "preface",
+    SOB = "sob",  // Start of body
     Body = "body",
     Afterword = "afterword",
     // Footnotes
-    EOF = "eof",
+    EOF = "eof",  // End of file
     Postscript = "postscript",
     // Backlinks
     EndMatter = "end-matter",
