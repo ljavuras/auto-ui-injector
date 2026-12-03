@@ -13,7 +13,7 @@ Auto UI Injector lets you automatically add custom UI elements to Obsidian notes
 ## Feature
 
 - Automatic injection: Add UI to notes without modifying their contents.
-- Flexible positioning: Insert UI into 10 predefined zones, target specific headings or arbitrary document positions.
+- Flexible positioning: Insert UI into predefined zones, target specific headings or arbitrary document positions.
 - Conditional rendering: Decide which notes receive UI based on their view, file, or other context.
 - Flexible content: Inject Markdown or custom JavaScript-rendered HTML.
 - Live updates across notes: Change an injected UI once and have the change reflected everywhere it appears.
@@ -89,8 +89,8 @@ class AutoUIInjectExample {
         // Add Datacore code block to all notes under "path/to/daily/notes/"
         {
             // Available zones includes: "running-head", "eyebrow", "kicker",
-            // "byline", "preface", "body", "afterword", "eof", "postscript",
-            // "end-matter", "running-foot"
+            // "byline", "preface", "sob", "body", "afterword", "eof",
+            // "postscript", "end-matter", "running-foot"
             // `order` sorts Auto UIs when multiple are placed in the same zone
             position: { zone: "eyebrow", order: 10 },
             condition: (view) => view instanceof obsidian.MarkdownView
