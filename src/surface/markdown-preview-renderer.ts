@@ -78,7 +78,9 @@ function injectSections(this: MarkdownPreviewRenderer) {
 
             const el = embed.render(view);
             // Afterword always inserts before footnote (after last non-footnote)
-            const isBefore = embed.zone === Body? embed.order < 0 : false;
+            const isBefore = embed.zone === Body
+                ? (embed.target === "heading"? embed.order < 0 : false)
+                : false;
             const embedPos = isBefore
                 ? (this.sections[anchorIndex] as MarkdownPreviewSection).start
                 : (this.sections[anchorIndex] as MarkdownPreviewSection).end;
