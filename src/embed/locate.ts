@@ -2,6 +2,7 @@ import { Tree } from "@lezer/common";
 import { AnchorSpec, AnchorType } from "../api/spec";
 import { EditorState } from "@codemirror/state";
 import { MarkdownPreviewRenderer } from "obsidian";
+import { MarkdownPreviewSection } from "../types/obsidian-internal";
 
 function isString(s: unknown) {
     return typeof s === "string" || s instanceof String;
@@ -24,19 +25,32 @@ export function locateOffset(
         return Number.isFinite(offset)? offset : undefined;
     }
     if (anchor.type === AnchorType.Section) {
-        let offset;
+        let offset, matchedLevel: number;
         let occurrence = ((
             Number.isInteger(anchor.occurrence) && anchor.occurrence! > 0
         )? anchor.occurrence : 1) as number;
+        const targetHeading = !anchor.target || anchor.target === "heading";
+        let offsetFound = false;
         tree.iterate({
             enter(node) {
-                if (occurrence === 0) return false;
+                if (offsetFound) return false;
                 if (!/HyperMD-header-\d$/.test(node.name)) return true;
 
                 const { from, to } = node;
                 const level = Number(node.name.at(-1));
                 const text = state.doc.sliceString(from + level + 1, to);
                 const match = anchor.match;
+
+                if (occurrence === 0 && !targetHeading) {
+                    if (anchor.target === "immediate"
+                        ? true
+                        : level <= matchedLevel
+                    ) {
+                        offset = from - 1;
+                        offsetFound = true;
+                    }
+                    return true;
+                }
 
                 if (isString(match.text) && text !== match.text) return true;
                 if (isString(match.startsWith)
@@ -51,11 +65,24 @@ export function locateOffset(
                     && match.level! > 0 && match.level! < 7
                     && match.level !== level) return true;
 
-                offset = isAfter? to : from - 1;
                 occurrence--;
+                if (occurrence === 0) {
+                    if (targetHeading) {
+                        offset = isAfter? to : from - 1;
+                        offsetFound = true;
+                    } else {
+                        matchedLevel = level;
+                    }
+                }
                 return true;
             }
         });
+        if (occurrence !== 0) return undefined;  // Match not found
+
+        // Section extends to end of file
+        if (occurrence === 0 && !targetHeading && !offsetFound) {
+            return state.doc.length;
+        }
         return offset;
     }
     return undefined;
@@ -80,7 +107,7 @@ export function locateSection(
         const level = (Number.isInteger(match.level)
             && match.level! > 0 && match.level! < 7) ? match.level : undefined;
 
-        return (renderer.sections)
+        const matchedIndex = (renderer.sections)
             .map((s, index) => ({
                 start: s.start.offset,
                 end: s.end.offset,
@@ -105,6 +132,18 @@ export function locateSection(
                 return true;
             })
             ?.[occurrence - 1]?.index;
+
+        if (matchedIndex === undefined) return undefined;
+        if (!anchor.target || anchor.target === "heading") return matchedIndex;
+        return renderer.sections.findIndex((section, index, sections) => {
+            if (index >= sections.length - 1) return true;
+            if (index < matchedIndex) return false;
+            section = sections[index + 1] as MarkdownPreviewSection;
+            if (section.level === 0) return false
+            return anchor.target === "immediate"
+                ? section.level < 7
+                : section.level <= (sections[matchedIndex] as MarkdownPreviewSection).level;
+        })
     }
     return undefined;
 }

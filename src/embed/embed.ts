@@ -1,5 +1,5 @@
 import { Component, editorInfoField, FileView, MarkdownPreviewRenderer, MarkdownView, View } from "obsidian";
-import { BodyPosition, compareZone, UISpec, Zone } from "../api/spec";
+import { AnchorType, BodyPosition, compareZone, UISpec, Zone } from "../api/spec";
 import { shouldInject } from "./condition";
 import { renderContent } from "./render";
 import { CLASS_BODY, CLASS_HEADER_FOOTER, CLASS_TOP_BOTTOM_BAR, setElAttr } from "../element";
@@ -14,6 +14,12 @@ export class Embed extends Component {
 
     get zone() { return this.spec.position.zone; }
     get order() { return this.spec.position.order; }
+    get target() {
+        return (this.spec.position.zone !== Zone.Body
+            || this.spec.position.anchor.type !== AnchorType.Section)
+            ? undefined
+            : this.spec.position.anchor.target ?? "heading"
+    }
 
     constructor(
         private spec: UISpec,
