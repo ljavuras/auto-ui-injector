@@ -57,8 +57,8 @@ export interface SectionAnchorSpec {
         regex?: RegExp,
         level?: 1 | 2 | 3 | 4 | 5 | 6,
     },
-    occurrence?: number,  // Omitting results in first match
-    // pick: "heading" | "content" | "section",
+    occurrence?: number,  // Omitting defaults to 1 (first match)
+    target?: "heading" | "immediate" | "complete",  // Omitting defaults to `heading`
 }
 
 export type AnchorSpec = RawAnchorSpec | SectionAnchorSpec;
@@ -117,7 +117,7 @@ const SpecObj = z.object({
                         level: z.optional(z.int().gt(0).lt(7)),
                     }),
                     occurrence: z.optional(z.int().gt(0)),
-                    // type:
+                    target: z.optional(z.literal(["heading", "immediate", "complete"]))
                 })
             ])
         )
