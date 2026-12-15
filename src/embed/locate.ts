@@ -1,11 +1,22 @@
 import { Tree } from "@lezer/common";
-import { AnchorSpec, AnchorType } from "../api/spec";
+import { AnchorSpec, AnchorType, SectionAnchorSpec } from "../api/spec";
 import { EditorState } from "@codemirror/state";
 import { MarkdownPreviewRenderer } from "obsidian";
 import { MarkdownPreviewSection } from "../types/obsidian-internal";
 
 function isString(s: unknown) {
     return typeof s === "string" || s instanceof String;
+}
+
+function matchHeading({ text, level } : { text: string, level: number }, match: SectionAnchorSpec['match']) {
+    const { startsWith, endsWith, includes, regex } = match;
+    if (match.level && level !== match.level) return false;
+    if (isString(match.text) && text !== match.text) return false;
+    if (isString(startsWith) && !text.startsWith(startsWith)) return false;
+    if (isString(endsWith) && !text.endsWith(endsWith)) return false;
+    if (isString(includes) && !text.includes(includes)) return false;
+    if (regex instanceof RegExp && !regex.test(text)) return false;
+    return true;
 }
 
 export function locateOffset(
@@ -52,18 +63,7 @@ export function locateOffset(
                     return true;
                 }
 
-                if (isString(match.text) && text !== match.text) return true;
-                if (isString(match.startsWith)
-                    && !text.startsWith(match.startsWith)) return true;
-                if (isString(match.endsWith)
-                    && !text.endsWith(match.endsWith)) return true;
-                if (isString(match.includes)
-                    && !text.includes(match.includes)) return true;
-                if (match.regex instanceof RegExp
-                    && !match.regex.test(text)) return true;
-                if (Number.isInteger(match.level)
-                    && match.level! > 0 && match.level! < 7
-                    && match.level !== level) return true;
+                if (!matchHeading({ text, level }, match)) return true;
 
                 occurrence--;
                 if (occurrence === 0) {
@@ -104,8 +104,6 @@ export function locateSection(
             Number.isInteger(anchor.occurrence) && anchor.occurrence! > 0
         )? anchor.occurrence : 1) as number;
         const match = anchor.match;
-        const level = (Number.isInteger(match.level)
-            && match.level! > 0 && match.level! < 7) ? match.level : undefined;
 
         const matchedIndex = (renderer.sections)
             .map((s, index) => ({
@@ -121,16 +119,7 @@ export function locateSection(
                     text: renderer.text.slice(s.start + 1 + s.level, s.end),
                 });
             })
-            .filter(s => {
-                const { text, startsWith, endsWith, includes, regex } = match;
-                if (isString(text) && s.text !== text) return false;
-                if (isString(startsWith) && !s.text.startsWith(startsWith)) return false;
-                if (isString(endsWith) && !s.text.endsWith(endsWith)) return false;
-                if (isString(includes) && !s.text.includes(includes)) return false;
-                if (regex instanceof RegExp && !regex.test(s.text)) return false;
-                if (level && s.level !== level) return false;
-                return true;
-            })
+            .filter(s => matchHeading(s, match))
             ?.[occurrence - 1]?.index;
 
         if (matchedIndex === undefined) return undefined;

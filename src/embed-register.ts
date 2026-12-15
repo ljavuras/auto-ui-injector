@@ -22,13 +22,13 @@ class EmbedRegister {
     }
 
     remove(spec: UISpec) {
-        this.get(spec)?.destory();
+        this.get(spec)?.destroy();
         this.container.delete(spec);
     }
 
     clear() {
         for (const embed of this.container.values()) {
-            embed.destory();
+            embed.destroy();
         }
         this.container.clear();
     }
@@ -38,4 +38,4 @@ class EmbedRegister {
     }
 }
 
-export let embedRegister = new EmbedRegister();
+export const embedRegister = new EmbedRegister();

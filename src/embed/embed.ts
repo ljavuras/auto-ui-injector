@@ -89,7 +89,7 @@ export class Embed extends Component {
         });
     }
 
-    destory() {
+    destroy() {
         this.removeAll();
         this.instances.clear();
         this.unload();

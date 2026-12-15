@@ -35,10 +35,7 @@ export function refresh(view: View) {
     if (!isVisible(view)) return;
     embedRegister.values().forEach(embed => {
         embed.removeFromView(view);
-        if (!embed.shouldInject(view)) return;
-        for (const [Type, injector] of injectors) {
-            if (view instanceof Type) injector(view, embed);
-        }
+        inject(view, embed);
     })
 }
 
